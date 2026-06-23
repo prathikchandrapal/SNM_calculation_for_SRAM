@@ -1,5 +1,5 @@
 
-# ── 1. Install / import ───────────────────────────────────────────────────
+# 1. Install / import 
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
@@ -24,7 +24,7 @@ for df in [df1, df2]:
 c1 = df1.sort_values('x').drop_duplicates('x').reset_index(drop=True)
 c2 = df2.sort_values('x').drop_duplicates('x').reset_index(drop=True)
 
-# ── 3. Build interpolators ────────────────────────────────────────────────
+# 3. Build interpolators 
 f1 = interp1d(c1['x'], c1['y'], kind='linear',
               fill_value=(c1['y'].iloc[0], c1['y'].iloc[-1]),
               bounds_error=False)
@@ -34,7 +34,7 @@ f2 = interp1d(c2['x'], c2['y'], kind='linear',
 
 VDD = float(c2['x'].max())   # supply voltage (x-axis max)
 
-# ── 4. Find crossing point (where both curves intersect y=x) ──────────────
+# 4. Find crossing point (where both curves intersect y=x)
 xs_full = np.linspace(0, VDD, 5000)
 diff = f2(xs_full) - xs_full
 sign_changes = np.where(np.diff(np.sign(diff)))[0]
@@ -43,7 +43,7 @@ crossing = float(brentq(lambda x: float(f2(x)) - x,
                          xs_full[sign_changes[0] + 1]))
 print(f"Crossing point (unstable equilibrium): {crossing:.4f} V")
 
-# ── 5. SNM via 45° line sweep ─────────────────────────────────────────────
+# 5. SNM via 45° line sweep 
 #
 # The butterfly has two lobes between curves c1 and c2:
 #   Lobe A (x < crossing): c2 is the upper boundary, c1 is the lower boundary
@@ -113,8 +113,7 @@ print(f"Lobe A SNM : {snm_A * 1000:.1f} mV  (diagonal = {resA['diag'] * 1000:.1f
 print(f"Lobe B SNM : {snm_B * 1000:.1f} mV  (diagonal = {resB['diag'] * 1000:.1f} mV)")
 print(f"SNM        = {snm * 1000:.1f} mV  (Lobe {lim_lobe} is limiting)")
 
-# ── 6. Compute square corners from diagonal ───────────────────────────────
-#
+# 6. Compute square corners from diagonal 
 # The diagonal lies along the 45° line (direction (1,1)/√2).
 # Rotating the diagonal 90° gives the other diagonal of the square.
 # The four corners are: midpoint ± half_diag1  and  midpoint ± half_diag2.
@@ -130,7 +129,7 @@ def square_corners(p1, p2):
 corners_A = square_corners(resA['pu'], resA['pl'])
 corners_B = square_corners(resB['pu'], resB['pl'])
 
-# ── 7. Plot ───────────────────────────────────────────────────────────────
+# 7. Plot 
 fig, ax = plt.subplots(figsize=(8, 7))
 fig.patch.set_facecolor('white')
 ax.set_facecolor('white')
@@ -145,7 +144,7 @@ ax.fill_between(xs_B, f2(xs_B), f1(xs_B), color='#e8e8e8', alpha=0.6, zorder=2)
 ax.plot(c1.x, c1.y, color='blue', lw=2.2, zorder=5, label='Q1B vs Q2H')
 ax.plot(c2.x, c2.y, color='red',  lw=2.2, zorder=5, label='Q2 vs Q1BH')
 
-# ── Lobe A square — black ─────────────────────────────────────────────────
+# Lobe A square — black 
 sq_A = plt.Polygon(corners_A, closed=True,
                    lw=2.0, edgecolor='black', facecolor='none', zorder=7)
 ax.add_patch(sq_A)
@@ -155,7 +154,7 @@ ax.plot([resA['pu'][0], resA['pl'][0]],
 ax.plot(*resA['pu'], 'o', color='black', ms=5, zorder=9)
 ax.plot(*resA['pl'], 'o', color='black', ms=5, zorder=9)
 
-# ── Lobe B square — black ─────────────────────────────────────────────────
+#  Lobe B square — black 
 sq_B = plt.Polygon(corners_B, closed=True,
                    lw=2.0, edgecolor='black', facecolor='none', zorder=7)
 ax.add_patch(sq_B)
@@ -165,7 +164,7 @@ ax.plot([resB['pu'][0], resB['pl'][0]],
 ax.plot(*resB['pu'], 'o', color='black', ms=5, zorder=9)
 ax.plot(*resB['pl'], 'o', color='black', ms=5, zorder=9)
 
-# ── SNM annotation box — bottom-right corner inside the plot ──────────────
+# SNM annotation box — bottom-right corner inside the plot 
 info_text = (
     f'Lobe A:  {snm_A * 1000:.1f} mV\n'
     f'Lobe B:  {snm_B * 1000:.1f} mV\n'
